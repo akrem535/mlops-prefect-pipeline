@@ -92,6 +92,13 @@ def predict(model, x_test):
     print(f"Prédictions sur 5 clients : {predictions.tolist()}")
 
 
+@task(log_prints=True)
+def start_api():
+    """Lance l'API FastAPI (bloquant : Ctrl+C pour arrêter)."""
+    print("API disponible sur http://127.0.0.1:8000/docs")
+    run_module("uvicorn", "app:app", "--port", "8000")
+
+
 @flow(name="code")
 def code_flow():
     format_code()
@@ -115,6 +122,17 @@ def evaluate_flow():
     predict(model, x_test)
 
 
+@flow(name="install")
+def install_flow():
+    get_project()
+    install_dependencies()
+
+
+@flow(name="api")
+def api_flow():
+    start_api()
+
+
 @flow(name="all")
 def all_flow():
     get_project()
@@ -131,6 +149,8 @@ if __name__ == "__main__":
         "train": train_flow,
         "entrainement": train_flow,
         "evaluate": evaluate_flow,
+        "install": install_flow,
+        "api": api_flow,
     }
     parser = argparse.ArgumentParser(description="Pipeline Prefect")
     parser.add_argument("--flow", choices=flows, default="all")
